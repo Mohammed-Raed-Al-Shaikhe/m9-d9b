@@ -27,9 +27,33 @@ from queries.warmups import q1_list_recipes, q2_filter_by_cuisine, q3_subclass_t
 
 def test_q1_list_recipes_returns_all_five(driver):
     """Replace this body with your own assertion(s)."""
-    pytest.fail("Not implemented — write your test here")
+    
+    cypher = q1_list_recipes()
+
+    with driver.session() as session:
+        rows = [r["name"] for r in session.run(cypher)]
+
+    # must return exactly 5 recipes
+    assert len(rows) == 5
+
+    # sanity checks (from typical fixture expectations)
+    assert isinstance(rows, list)
+    assert all(isinstance(r, str) for r in rows)
 
 
 def test_q3_traversal_picks_up_subclasses(driver):
     """Replace this body with your own assertion(s)."""
-    pytest.fail("Not implemented — write your test here")
+    
+    cypher, params = q3_subclass_traversal("Chinese")
+
+    with driver.session() as session:
+        rows = [r["name"] for r in session.run(cypher, params)]
+
+    # run direct (non-hierarchy) query for comparison
+    direct_cypher, direct_params = q2_filter_by_cuisine("Chinese")
+
+    with driver.session() as session:
+        direct_rows = [r["name"] for r in session.run(direct_cypher, direct_params)]
+
+    # core check: subclass traversal should return at least as many results
+    assert len(rows) >= len(direct_rows)
